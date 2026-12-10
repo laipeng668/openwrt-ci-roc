@@ -43,6 +43,10 @@ on:
         required: false
         type: string
         default: apk
+      extra_config:
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -66,7 +70,7 @@ jobs:
       contents: read
       actions: read
     concurrency:
-      group: openwrt-${{ inputs.artifact_prefix }}-${{ github.ref }}
+      group: openwrt-${{ inputs.artifact_prefix }}-${{ inputs.firmware_tag }}-${{ github.ref }}
       cancel-in-progress: false
     outputs:
       artifact_name: ${{ steps.variables.outputs.artifact_name }}
@@ -253,8 +257,12 @@ jobs:
     - name: Download DL Package(下载DL软件包)
       env:
         CONFIG_FILE: ${{ inputs.config_file }}
+        EXTRA_CONFIG: ${{ inputs.extra_config }}
       run: |
         cat "$GITHUB_WORKSPACE/$CONFIG_FILE" "$GITHUB_WORKSPACE/$GENERAL_CONFIG_FILE" > "$OPENWRT_PATH/.config"
+        if [ -n "$EXTRA_CONFIG" ]; then
+          printf '%s\n' "$EXTRA_CONFIG" >> "$OPENWRT_PATH/.config"
+        fi
         cd "$OPENWRT_PATH"
         if [ "${{ inputs.remove_sqm_scripts_nss }}" = "true" ]; then
           sed -i '/CONFIG_PACKAGE_sqm-scripts-nss=y/d' .config
@@ -361,7 +369,7 @@ jobs:
       contents: write
       actions: read
     concurrency:
-      group: openwrt-release-${{ github.repository }}-${{ inputs.artifact_prefix }}
+      group: openwrt-release-${{ github.repository }}-${{ inputs.firmware_tag }}-${{ inputs.artifact_prefix }}
       cancel-in-progress: false
 
     steps:
