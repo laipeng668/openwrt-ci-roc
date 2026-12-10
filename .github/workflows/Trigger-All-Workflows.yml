@@ -23,6 +23,16 @@ on:
         required: false
         type: boolean
         default: true
+      jdcloud_6_18_immortalwrt:
+        description: 运行 JDCloud-6.18-ImmortalWrt
+        required: false
+        type: boolean
+        default: true
+      jdcloud_nowifi_6_18_immortalwrt:
+        description: 运行 JDCloud-NoWiFi-6.18-ImmortalWrt
+        required: false
+        type: boolean
+        default: true
       x86_64_immortalwrt:
         description: 运行 x86-64-ImmortalWrt
         required: false
@@ -70,6 +80,20 @@ jobs:
     JDCloud-NoWiFi-ImmortalWrt:
       if: ${{ github.event_name == 'schedule' || inputs.jdcloud_nowifi_immortalwrt }}
       uses: ./.github/workflows/JDCloud-NoWiFi-ImmortalWrt.yml
+      permissions:
+        contents: write
+        actions: write
+
+    JDCloud-6-18-ImmortalWrt:
+      if: ${{ github.event_name == 'schedule' || inputs.jdcloud_6_18_immortalwrt }}
+      uses: ./.github/workflows/JDCloud-6.18-ImmortalWrt.yml
+      permissions:
+        contents: write
+        actions: write
+
+    JDCloud-NoWiFi-6-18-ImmortalWrt:
+      if: ${{ github.event_name == 'schedule' || inputs.jdcloud_nowifi_6_18_immortalwrt }}
+      uses: ./.github/workflows/JDCloud-NoWiFi-6.18-ImmortalWrt.yml
       permissions:
         contents: write
         actions: write
